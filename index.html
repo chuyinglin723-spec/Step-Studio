@@ -1515,6 +1515,17 @@
         .rule-div{ background:rgba(255,255,255,.08); }
       }
     </style>
+    <style>
+      /* ===== 本轮：五大创作方向透气——上下两排之间更松、格内文字不那么密 =====
+         方向网格行间距 32px → 48px（列间距仍 32px，三列结构不变）；
+         格子内部：定义句与「适合：」行之间的间距 8px → 16px；
+         定义句与「适合：」行的行高放宽（显式设为 1.85，较此前继承的
+         正文行高再松一档，多行文字不再贴得太紧）。
+         五方向文案、编号、布局结构、重要提醒卡片均不动 */
+      .dirs{ row-gap:48px; }
+      .dir-flat .dir-def{ margin-bottom:16px; line-height:1.85; }
+      .dir-flat .ex{ line-height:1.85; }
+    </style>
   </head>
   <body>
 
