@@ -1526,6 +1526,28 @@
       .dir-flat .dir-def{ margin-bottom:16px; line-height:1.85; }
       .dir-flat .ex{ line-height:1.85; }
     </style>
+    <style>
+      /* ===== 本轮：模块间距 80 → 120（桌面）/ 64 → 96（移动端） =====
+         沿用上一轮的边到边口径与承载方式，只改数值：
+         · 无背景模块：间距仍由下一模块的上内边距承载，padding-top 80 → 120
+           （移动端 64 → 96）；下内边距仍为 0，不变。
+         · 灰底模块（投稿规则 / 社群指引）：灰底边算模块开头，标题到灰底边
+           的距离是模块内边距，保持 80 / 64 不动（在此重新钉住，避免被上面
+           的通用 padding-top 覆盖）；模块间距改由灰底之外的 margin-top 承担，
+           80 → 120（移动端 64 → 96）；灰底下内边距（内容到灰底下边）同样
+           是内边距，保持 80 / 64 不动。
+         · 模块内部间距一律不动：组间 48、条目间 32、方向网格行距 48、
+           标题区↔内容区 32 等全部保留；Hero 内部纵向间距不动。
+         逐对核对（桌面 / 移动端）：Hero→日历 120/96、日历→方向 120/96、
+         方向→参与 120/96、参与→规则（灰）120/96、规则（灰）→奖励 120/96、
+         奖励→作品 120/96、作品→社群（灰）120/96，全部统一。 */
+      section.blk{ padding-top:120px; }
+      section.blk.band-gray{ padding-top:80px; margin-top:120px; }
+      @media (max-width:520px){
+        section.blk{ padding-top:96px; }
+        section.blk.band-gray{ padding-top:64px; margin-top:96px; }
+      }
+    </style>
   </head>
   <body>
 
