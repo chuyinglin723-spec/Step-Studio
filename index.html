@@ -1170,7 +1170,7 @@
         border:.5px solid rgba(0,0,0,.06); max-height:88vh; }
       .works-card h3{ margin:0; padding:0 36px 0 0; font-size:16px; font-weight:600; color:rgba(0,0,0,.9); line-height:1.4; }
       .works-list{ margin:0; background:#fafafa; border:.5px solid rgba(0,0,0,.08); border-radius:12px;
-        padding:4px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+        padding:4px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overscroll-behavior:contain; }
       .wrow{ display:flex; align-items:center; gap:12px; padding:6px 8px; border-radius:8px; }
       .wrow:hover{ background:rgba(0,0,0,.03); }
       .wthumb{ width:44px; height:44px; border-radius:10px; overflow:hidden; flex:0 0 auto; }
@@ -1548,6 +1548,60 @@
         section.blk.band-gray{ padding-top:64px; margin-top:96px; }
       }
     </style>
+    <style>
+      /* ===== 本轮：活动日历透气——大日期改小改轻、四栏内外间距拉开 =====
+         大日期数字：字号略减（桌面 29 → 26px；两列断点 32 → 28px、
+         26 → 24px 同步略减），字重由 800 改为 600 半粗体，不再用最粗一档；
+         光学左对齐的 -0.055em 负边距按 em 随字号自动跟随，不动。
+         栏内纵向间距各加一档：栏名 → 大日期 8 → 14px、
+         大日期 → 时间行 8 → 14px、时间行 → 状态 16 → 22px
+         （状态仍靠 margin-top:auto 底对齐，只加大其上内边距，
+         无时间行的入选公示栏同口径，状态底线仍与前三栏齐平）。
+         四栏横向列间距 32 → 40px（换行时的行距 36px）。
+         日期文案、时间行、状态、提醒句与其他模块均不动 */
+      .cal-md{ font-size:26px; font-weight:600; }
+      @media (max-width:1100px){ .cal-md{ font-size:28px; } }
+      @media (max-width:900px){ .cal-md{ font-size:24px; } }
+      .cal-item .ph{ margin-bottom:14px; }
+      .cal-timerow{ margin-top:14px; }
+      .cal-item .st{ padding-top:22px; }
+      .cal{ gap:36px 40px; }
+    </style>
+    <style>
+      /* ===== 本轮：活动日历数字改参考图纵向排布 =====
+         起止日期纵向堆叠：开始日期在上、一条左对齐细竖线分隔、结束日期在下，
+         不再用横向「11.16 → 12.06」一行；时间行收成紧凑的「0:00—23:59」
+         （一个破折号连接），去掉中间那条长横线。不加年份；
+         日期字号 / 字重保持上一轮 26px / 600，不动。
+         入选公示栏只有一个日期：只显示 12.11，不加竖线、不加时间行；
+         状态仍靠 margin-top:auto 底对齐，四栏底线齐平。 */
+      .cal-dates{ display:flex; flex-direction:column; align-items:flex-start; margin-top:0; }
+      /* 纵向排布下两个日期同为独立行，光学左对齐负边距两个都要，
+         与栏名墨迹左边缘对齐（原规则只命中横排时的首个日期） */
+      .cal-dates .cal-md{ margin-left:-0.055em; line-height:1.05; }
+      /* 细竖线：1px、与日期同色（var(--ink)，深色模式随墨色自动变浅）、
+         左对齐、高约一行字高（随日期字号各断点同步） */
+      .cal-vline{ display:block; width:1px; height:26px; background:var(--ink); margin:9px 0; flex:0 0 auto; }
+      @media (max-width:1100px){ .cal-vline{ height:28px; } }
+      @media (max-width:900px){ .cal-vline{ height:24px; } }
+      /* 时间行：单个紧凑文本，不再有拉长的横线元素 */
+      .cal-timerow{ display:block; margin-top:14px; }
+      .cal-timerow .cal-time{ white-space:nowrap; }
+    </style>
+    <style>
+      /* ===== 本轮：时间拆开配对到各自日期正下方 + 每栏日期块上方小字 2026 =====
+         开始时间「00:00」紧贴开始日期下方、结束时间「23:59」紧贴结束日期下方，
+         不再用一行紧凑的「0:00—23:59」；每栏日期块上方加一个小字「2026」
+         （每栏一个，置于开始日期上方；公示栏单个日期上方同样加）。
+         竖线仍在开始组（日期+时间）与结束组（日期+时间）之间分隔。
+         小字 2026 与时间：小字号、常规字重、偏灰（var(--ink2)），保持克制；
+         日期仍 26px / 600，不动。栏名、状态、提醒句不动。 */
+      .cal-year{ display:block; font-size:12.5px; font-weight:400; line-height:1.3;
+        color:var(--ink2); letter-spacing:.04em; margin-bottom:8px; }
+      .cal-dt{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+      .cal-dt .cal-time{ font-size:13px; font-weight:400; line-height:1.3; color:var(--ink2);
+        letter-spacing:.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    </style>
   </head>
   <body>
 
@@ -1626,10 +1680,10 @@
       <section class="blk" id="sec-cal" aria-label="活动日历">
         <div class="sec-head"><h2>活动日历</h2></div>
         <div class="cal" id="cal">
-          <div class="cal-item" data-cal="create"><div class="ph">作品创作期</div><div class="cal-dates"><div class="cal-daterow"><span class="cal-md">11.16</span><span class="cal-dash" aria-hidden="true"></span><span class="cal-md">12.06</span></div><div class="cal-timerow"><span class="cal-time">0:00</span><span class="cal-tline" aria-hidden="true"></span><span class="cal-time">23:59</span></div></div><span class="st">未开始</span></div>
-          <div class="cal-item" data-cal="submit"><div class="ph">投稿通道开放期</div><div class="cal-dates"><div class="cal-daterow"><span class="cal-md">11.26</span><span class="cal-dash" aria-hidden="true"></span><span class="cal-md">12.06</span></div><div class="cal-timerow"><span class="cal-time">0:00</span><span class="cal-tline" aria-hidden="true"></span><span class="cal-time">23:59</span></div></div><span class="st">未开始</span></div>
-          <div class="cal-item" data-cal="vote"><div class="ph">作品公开点赞评审期</div><div class="cal-dates"><div class="cal-daterow"><span class="cal-md">12.07</span><span class="cal-dash" aria-hidden="true"></span><span class="cal-md">12.09</span></div><div class="cal-timerow"><span class="cal-time">0:00</span><span class="cal-tline" aria-hidden="true"></span><span class="cal-time">23:59</span></div></div><span class="st">未开始</span></div>
-          <div class="cal-item" data-cal="ended"><div class="ph">入选公示 / 官网上线</div><div class="cal-dates"><div class="cal-daterow"><span class="cal-md">12.11</span></div></div><span class="st">未开始</span></div>
+          <div class="cal-item" data-cal="create"><div class="ph">作品创作期</div><div class="cal-dates"><span class="cal-year">2026</span><span class="cal-dt"><span class="cal-md">11.16</span></span><span class="cal-vline" aria-hidden="true"></span><span class="cal-dt"><span class="cal-md">12.06</span></span></div><span class="st">未开始</span></div>
+          <div class="cal-item" data-cal="submit"><div class="ph">投稿通道开放期</div><div class="cal-dates"><span class="cal-year">2026</span><span class="cal-dt"><span class="cal-md">11.26</span></span><span class="cal-vline" aria-hidden="true"></span><span class="cal-dt"><span class="cal-md">12.06</span></span></div><span class="st">未开始</span></div>
+          <div class="cal-item" data-cal="vote"><div class="ph">作品公开点赞评审期</div><div class="cal-dates"><span class="cal-year">2026</span><span class="cal-dt"><span class="cal-md">12.07</span></span><span class="cal-vline" aria-hidden="true"></span><span class="cal-dt"><span class="cal-md">12.09</span></span></div><span class="st">未开始</span></div>
+          <div class="cal-item" data-cal="ended"><div class="ph">入选公示 / 官网上线</div><div class="cal-dates"><span class="cal-year">2026</span><span class="cal-md">12.11</span></div><span class="st">未开始</span></div>
         </div>
         <div class="cal-note">⏰ 提醒：投稿截止时间为 12 月 6 日 23:59，系统以服务器接收时间为准。建议在 12 月 4 日前完成首次投稿，留出修改与补交的时间。</div>
       </section>
@@ -1998,6 +2052,7 @@
         renderWorksList();
         var list = $("worksList"); if (list) list.scrollTop = 0;
         openSheet("worksModal");
+        document.body.style.overflow = "hidden";
         if (window.requestAnimationFrame) requestAnimationFrame(updateWorksFade); else updateWorksFade();
       }
       $("worksList").addEventListener("scroll", updateWorksFade, { passive:true });
@@ -2010,7 +2065,7 @@
 
       /* ---------- 弹窗 ---------- */
       function openSheet(id){ $(id).classList.add("open"); }
-      function closeSheet(el){ el.classList.remove("open"); if (el.id === "tryScrim") currentTry = null; }
+      function closeSheet(el){ el.classList.remove("open"); if (el.id === "tryScrim") currentTry = null; if (el.id === "worksModal") document.body.style.overflow = ""; }
       Array.prototype.forEach.call(document.querySelectorAll(".scrim"), function(s){
         s.addEventListener("click", function(e){ if (e.target === s) { closeSheet(s); if (s.id === "loginModal") { pendingLike = null; pendingSubmit = false; } } });
         Array.prototype.forEach.call(s.querySelectorAll("[data-close]"), function(b){
