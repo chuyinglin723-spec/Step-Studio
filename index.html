@@ -778,12 +778,34 @@
       /* 投稿作品封面 16:10 */
       .work .cover{ height:auto; aspect-ratio:16 / 10; }
 
-      /* 点赞：点击时心形弹一下，已赞态红色实心（未赞态保持原样） */
-      @keyframes heartPop{ 0%{ transform:scale(1); } 35%{ transform:scale(1.55); } 60%{ transform:scale(.88); } 100%{ transform:scale(1); } }
-      .like-btn.liked{ background:#fdecec; color:#d92b2b; }
-      .like-btn.liked svg{ animation:heartPop .38s ease; transform-origin:center; }
-      .like-btn.liked svg path{ fill:#d92b2b; }
-      @media (prefers-color-scheme: dark){ .like-btn.liked{ background:#3d1a1a; color:#ff8787; } .like-btn.liked svg path{ fill:#ff8787; } }
+      /* 点赞：X 同款动效——点亮时红心先消失再弹性放大回弹（一弹一缩），
+         粉色光圈向外扩散 + 9 个彩色小圆点/短线星爆迸溅后淡出，全程约 0.55s；
+         取消点赞只有轻微收缩、无迸溅。卡片与试玩弹窗共用同一套。
+         系统开启减少动态时：全局规则已关 animation，此处再关迸溅层显示，
+         JS 侧也会跳过生成迸溅节点（见 spawnLikeBurst） */
+      .like-btn{ position:relative; overflow:visible; }
+      .like-heart{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 auto; }
+      .like-heart svg{ display:block; width:15px; height:15px; }
+      @keyframes heartXLike{ 0%{ transform:scale(1); opacity:1; } 20%{ transform:scale(0); opacity:0; } 38%{ transform:scale(0); opacity:0; } 56%{ transform:scale(1.45); opacity:1; } 74%{ transform:scale(.86); opacity:1; } 88%{ transform:scale(1.12); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+      @keyframes heartXUnlike{ 0%{ transform:scale(1); } 45%{ transform:scale(.78); } 100%{ transform:scale(1); } }
+      @keyframes burstRing{ 0%{ transform:scale(.25); opacity:.95; border-width:3px; } 55%{ opacity:.55; } 100%{ transform:scale(1.95); opacity:0; border-width:1px; } }
+      @keyframes burstParticle{ 0%{ transform:translate(0,0) rotate(var(--rot,0deg)) scale(1); opacity:1; } 68%{ opacity:1; } 100%{ transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg)) scale(.55); opacity:0; } }
+      .like-btn.is-liking .like-heart svg, #btnTryLike.is-liking .like-heart svg{ animation:heartXLike .55s cubic-bezier(.34,1.56,.64,1) both; transform-origin:center; }
+      .like-btn.is-unliking .like-heart svg, #btnTryLike.is-unliking .like-heart svg{ animation:heartXUnlike .22s ease-out both; transform-origin:center; }
+      .like-fx{ position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; z-index:6; }
+      .like-fx .burst-ring{ position:absolute; left:0; top:0; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:50%; border:2px solid #f783ac; box-sizing:border-box; animation:burstRing .55s cubic-bezier(.17,.89,.32,1) forwards; }
+      .like-fx .burst-p{ position:absolute; left:0; top:0; animation:burstParticle .55s cubic-bezier(.17,.89,.32,1) forwards; }
+      .like-fx .burst-p.is-dot{ width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; }
+      .like-fx .burst-p.is-line{ width:2.5px; height:9px; margin:-4.5px 0 0 -1.25px; border-radius:999px; }
+      .like-btn.liked{ background:#fdecec; color:#e0245e; }
+      .like-btn.liked svg path{ fill:#e0245e; stroke:#e0245e; }
+      /* 试玩弹窗点赞按钮：心形 + 文案横排，已赞态心形变红实心（按钮底色不变） */
+      #btnTryLike{ position:relative; overflow:visible; }
+      #btnTryLike .like-heart{ width:18px; height:18px; }
+      #btnTryLike .like-heart svg{ width:17px; height:17px; }
+      #btnTryLike.try-liked .like-heart svg path{ fill:#e0245e; stroke:#e0245e; }
+      @media (prefers-color-scheme: dark){ .like-btn.liked{ background:#3d1a1a; color:#ff8787; } .like-btn.liked svg path{ fill:#ff8787; stroke:#ff8787; } #btnTryLike.try-liked .like-heart svg path{ fill:#ff8787; stroke:#ff8787; } }
+      @media (prefers-reduced-motion: reduce){ .like-fx{ display:none !important; } .like-btn.is-liking .like-heart svg, .like-btn.is-unliking .like-heart svg, #btnTryLike.is-liking .like-heart svg, #btnTryLike.is-unliking .like-heart svg{ animation:none !important; } }
     </style>
     <style>
       /* ===== 本轮：内容方向五个方向全部平铺（去掉标签页切换与白色内容卡片，
@@ -2015,7 +2037,7 @@
               + '<div class="cover">'+coverSVG(i)+'</div>'
               + '<div class="w-body"><h3>'+esc(w.title)+'</h3>'
               + '<div class="w-meta"><span class="author">@'+esc(w.author)+'</span>'
-              + '<button type="button" class="like-btn'+(isL?" liked":"")+'" data-like="'+w.id+'" aria-pressed="'+isL+'" aria-label="为「'+esc(w.title)+'」点赞">'+heartSVG()+'<span>'+(w.likes + (isL?1:0))+'</span></button>'
+              + '<button type="button" class="like-btn'+(isL?" liked":"")+'" data-like="'+w.id+'" aria-pressed="'+isL+'" aria-label="为「'+esc(w.title)+'」点赞"><span class="like-heart">'+heartSVG()+'</span><span>'+(w.likes + (isL?1:0))+'</span></button>'
               + '</div></div></div>';
           });
           html += '</div>';
@@ -2054,14 +2076,59 @@
         });
       }
 
-      /* ---------- 点赞 ---------- */
+      /* ---------- 点赞：X 同款动效 ---------- */
+      var LIKE_COLORS = ["#e0245e","#ffad1f","#ffd400","#17bf63","#1d9bf0","#794bc4","#f783ac","#ff6b35","#fab005"];
+      function prefersReducedMotion(){
+        return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+      function spawnLikeBurst(heartWrap){
+        if (!heartWrap || prefersReducedMotion()) return;
+        var fx = document.createElement("span");
+        fx.className = "like-fx";
+        fx.setAttribute("aria-hidden", "true");
+        var ring = document.createElement("span");
+        ring.className = "burst-ring";
+        fx.appendChild(ring);
+        for (var i = 0; i < 9; i++) {
+          var p = document.createElement("span");
+          var isLine = (i % 3 === 2);
+          p.className = "burst-p " + (isLine ? "is-line" : "is-dot");
+          var angle = (i / 9) * Math.PI * 2 + (Math.random() * 0.18 - 0.09);
+          var dist = isLine ? 30 + Math.random() * 8 : 26 + Math.random() * 10;
+          p.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+          p.style.setProperty("--ty", (Math.sin(angle) * dist).toFixed(1) + "px");
+          p.style.setProperty("--rot", (angle * 180 / Math.PI + 90).toFixed(1) + "deg");
+          p.style.background = LIKE_COLORS[i % LIKE_COLORS.length];
+          fx.appendChild(p);
+        }
+        heartWrap.appendChild(fx);
+        setTimeout(function(){ if (fx.parentNode) fx.parentNode.removeChild(fx); }, 620);
+      }
+      function playLikeFx(btn, isNowLiked){
+        if (!btn || prefersReducedMotion()) return;
+        var heartWrap = btn.querySelector(".like-heart") || btn;
+        btn.classList.remove("is-liking", "is-unliking");
+        void btn.offsetWidth;
+        btn.classList.add(isNowLiked ? "is-liking" : "is-unliking");
+        if (isNowLiked) spawnLikeBurst(heartWrap);
+        setTimeout(function(){ btn.classList.remove("is-liking", "is-unliking"); }, isNowLiked ? 580 : 240);
+      }
       function toggleLike(id){
         var w = WORKS.filter(function(x){ return x.id === id; })[0];
         if (!state.loggedIn) { pendingLike = id; openSheet("loginModal"); return; }
-        liked[id] = !liked[id];
-        if (!liked[id]) delete liked[id];
+        var willLike = !liked[id];
+        if (willLike) liked[id] = true; else delete liked[id];
         renderWall();
         if (currentTry === id) syncTryBtn();
+        /* renderWall 重建了卡片 DOM，须在重建后找到新按钮再播动效，计数与状态已由 liked 保留、跨页不丢 */
+        var cardBtn = document.querySelector('[data-like="' + id + '"]');
+        if (cardBtn) playLikeFx(cardBtn, willLike);
+        if (currentTry === id) {
+          var tb = $("btnTryLike");
+          if (tb) playLikeFx(tb, willLike);
+          var w2 = WORKS.filter(function(x){ return x.id === id; })[0];
+          if (w2) $("tryMeta").textContent = "@" + w2.author + " · " + w2.cat + " · " + (w2.likes + (liked[id] ? 1 : 0)) + " 人点赞";
+        }
         toast(liked[id] ? "已为「"+w.title+"」点赞，同一作品限赞一次，再点可取消。" : "已取消对「"+w.title+"」的点赞。");
       }
 
@@ -2076,7 +2143,10 @@
       }
       function syncTryBtn(){
         var b = $("btnTryLike");
-        b.textContent = liked[currentTry] ? "已点赞，再点取消" : "觉得好用，去点赞";
+        var isL = !!liked[currentTry];
+        b.classList.toggle("try-liked", isL);
+        b.setAttribute("aria-pressed", isL ? "true" : "false");
+        b.innerHTML = '<span class="like-heart">' + heartSVG() + '</span><span>' + (isL ? "已点赞，再点取消" : "觉得好用，去点赞") + '</span>';
       }
 
       /* ---------- 投稿：作品列表弹窗 ---------- */
