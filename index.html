@@ -1602,6 +1602,65 @@
       .cal-dt .cal-time{ font-size:13px; font-weight:400; line-height:1.3; color:var(--ink2);
         letter-spacing:.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
     </style>
+    <style>
+      /* ===== 本轮：字号系统重建——正文基准 14px，全页只保留五档字号 =====
+         此前全页散着十几档字号（11 / 11.5 / 12 / 12.5 / 13 / 13.5 / 14 / 14.5 /
+         15 / 15.5 / 16 / 16.5 / 17 / 18 / 19 / 20 / 22 / 24–32 / 48），层级过多。
+         现以 14px 正文为基准收敛为五档，其余全部归入最近一档：
+         · 12px 辅助：元信息与小字（年份 / 时间 / 状态 / 作者 / 点赞数 / 标签 /
+           协议 / 分页信息 / 导演台与导航小字）
+         · 14px 正文：全站默认——段落、说明、列表、规则正文、输入框、
+           按钮文字、行内操作（同级信息靠字重与颜色区分，不再靠字号）
+         · 16px 三级标题：方向名 / 步骤 / 规则组 / 奖励 / 作品 / 社群卡片标题、
+           日历阶段名、弹窗标题、Hero 引言、品牌名
+         · 24px 二级标题：模块大标题、日历大日期数字
+         · 32px 一级标题：仅 Hero 主标题（移动端 28px）
+         奖励 emoji 图标（20px 图形字号）与翻页箭头字形不是文字层级，不在此列 */
+
+      /* 基准正文 */
+      body{ font-size:14px; }
+
+      /* 12px · 辅助小字 */
+      .director .dt-title, .director .dt-title small, .ctl > span, .seg button,
+      .tag, .chip, .b-count, .cal-year, .cal-dt .cal-time, .cal-item .st,
+      .dir-num, .work .author, .work .cat, .work .pin, .like-btn,
+      .wall-foot p, .src-note, .login-sub, .agree span, .pick span,
+      .pager-info, .topnav .logo-beta, .rule-count{ font-size:12px; }
+      .b-meta .b-count{ font-size:12px; }
+
+      /* 14px · 正文（与默认同字号，显式钉住此前偏大 / 偏小的正文类元素） */
+      .sec-desc, .b-sub-inline, .btn, .btn-login, .login-submit, .create-new,
+      .wsub, .wname, .field input, .field .cc, .code-btn,
+      .topnav-links a, .secnav a, .text-toggle,
+      .cal-note, .dir-flat .dir-def, .dir-flat .ex, .dir-free-note, .dir-free-note b,
+      .notebox, .step p, .steps-tail,
+      .rule-label, .rule-body, .rule-g dt, .rule-g dd,
+      .reward p, .work .intro, .callout, .group-note,
+      .notes .n-row, .notes .n, .sheet .sub, .pick b, .err, #toast,
+      .user-name, .user-menu button, .b-note{ font-size:14px; }
+
+      /* 16px · 三级标题与强调 */
+      .topnav .logo-name, .banner .b-intro,
+      .cal-item .ph, .dir-flat h3, .step h3, .rule-g h3,
+      .reward h3, .work h3, .qr-card h3, .wall-empty h3,
+      .sheet h3, .login-card h3, .works-card h3{ font-size:16px; }
+      #sec-community .qr-card h3{ font-size:16px; }
+
+      /* 24px · 模块大标题与日历日期 */
+      .sec-head h2{ font-size:24px; line-height:1.35; }
+      .cal-md{ font-size:24px; }
+      @media (max-width:1100px){ .cal-md{ font-size:24px; } }
+      @media (max-width:900px){ .cal-md{ font-size:24px; } }
+
+      /* 32px · Hero 主标题 */
+      .banner h1{ font-size:32px; line-height:1.3; }
+      @media (max-width:520px){
+        .banner h1{ font-size:28px; }
+        .sec-head h2{ font-size:24px; }
+        /* 标签与投稿时间在新字号下单行放不下：改为自然换行，不缩字号、不裁切 */
+        .b-meta{ flex-wrap:wrap; row-gap:8px; }
+      }
+    </style>
   </head>
   <body>
 
